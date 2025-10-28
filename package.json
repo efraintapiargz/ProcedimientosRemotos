@@ -1,0 +1,40 @@
+{
+  "name": "rmi-multi-protocol-system",
+  "version": "1.0.0",
+  "description": "Sistema cliente-servidor modular para procedimientos remotos con soporte para gRPC, RMI y .NET Remoting",
+  "main": "src/gui/electron-main.cjs",
+  "type": "module",
+  "scripts": {
+    "server:grpc": "node src/grpc/server.js",
+    "server:rmi": "node src/rmi/server.js",
+    "server:dotnet": "node src/dotnet-remoting/server.js",
+    "server:all": "concurrently \"npm run server:grpc\" \"npm run server:rmi\" \"npm run server:dotnet\"",
+    "client:grpc": "node src/grpc/client.js",
+    "client:unified": "node src/unified-client.js",
+    "gui": "electron .",
+    "gui:dev": "electron . --enable-logging",
+    "dev": "concurrently \"npm run server:grpc\" \"npm run server:rmi\" \"npm run server:dotnet\" \"npm run gui:dev\"",
+    "example": "node example.js",
+    "test": "node src/test/test-runner.js",
+    "test:dynamic": "node test-dynamic.js"
+  },
+  "keywords": [
+    "grpc",
+    "rmi",
+    "remoting",
+    "rpc",
+    "distributed-systems",
+    "electron",
+    "gui"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.10.0",
+    "@grpc/proto-loader": "^0.7.12",
+    "electron": "^27.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

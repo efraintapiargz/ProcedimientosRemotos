@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package calculator;
+
+// Servicio de calculadora con operaciones básicas
+service Calculator {
+  // Suma dos números
+  rpc Add(OperationRequest) returns (OperationResponse) {}
+  
+  // Resta dos números
+  rpc Subtract(OperationRequest) returns (OperationResponse) {}
+  
+  // Multiplica dos números
+  rpc Multiply(OperationRequest) returns (OperationResponse) {}
+  
+  // Divide dos números
+  rpc Divide(OperationRequest) returns (OperationResponse) {}
+  
+  // Calcula la potencia de un número
+  rpc Power(OperationRequest) returns (OperationResponse) {}
+  
+  // Calcula la raíz cuadrada
+  rpc SquareRoot(SingleOperandRequest) returns (OperationResponse) {}
+  
+  // Obtiene información del servidor
+  rpc GetServerInfo(Empty) returns (ServerInfo) {}
+}
+
+// Mensaje para operaciones con dos operandos
+message OperationRequest {
+  double a = 1;
+  double b = 2;
+}
+
+// Mensaje para operaciones con un solo operando
+message SingleOperandRequest {
+  double value = 1;
+}
+
+// Respuesta de operación
+message OperationResponse {
+  double result = 1;
+  string message = 2;
+}
+
+// Mensaje vacío para solicitudes sin parámetros
+message Empty {}
+
+// Información del servidor
+message ServerInfo {
+  string serverName = 1;
+  string version = 2;
+  int64 timestamp = 3;
+  string protocol = 4;
+  int32 activeConnections = 5;
+}

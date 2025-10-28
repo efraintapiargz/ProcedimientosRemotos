@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Procedimientos Remotos - RPC Client</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <h1>🌐 Sistema de Procedimientos Remotos</h1>
+            <div class="connection-status">
+                <span class="status-indicator" id="statusIndicator"></span>
+                <span id="connectionStatus">Desconectado</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="section">
+                <h3>🔌 Conexión</h3>
+                <div class="form-group">
+                    <label for="protocolSelect">Protocolo:</label>
+                    <select id="protocolSelect" class="form-control">
+                        <option value="grpc">gRPC (puerto 50051)</option>
+                        <option value="rmi">RMI (puerto 1099)</option>
+                        <option value="dotnet-remoting">.NET Remoting (puerto 8080)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="serverAddress">Dirección del Servidor:</label>
+                    <input type="text" id="serverAddress" class="form-control" value="localhost:50051" placeholder="host:port">
+                </div>
+                <div class="button-group">
+                    <button id="connectBtn" class="btn btn-primary">
+                        <span class="btn-icon">🔌</span> Conectar
+                    </button>
+                    <button id="disconnectBtn" class="btn btn-danger" disabled>
+                        <span class="btn-icon">🔴</span> Desconectar
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>📋 Servicio</h3>
+                <div class="form-group">
+                    <label for="serviceSelect">Seleccionar Servicio:</label>
+                    <select id="serviceSelect" class="form-control">
+                        <optgroup label="Calculator Service">
+                            <option value="add">➕ Suma</option>
+                            <option value="subtract">➖ Resta</option>
+                            <option value="multiply">✖️ Multiplicación</option>
+                            <option value="divide">➗ División</option>
+                            <option value="power">🔢 Potencia</option>
+                            <option value="squareRoot">√ Raíz Cuadrada</option>
+                        </optgroup>
+                        <optgroup label="User Service">
+                            <option value="createUser">➕ Crear Usuario</option>
+                            <option value="getUser">🔍 Obtener Usuario</option>
+                            <option value="listUsers">📋 Listar Usuarios</option>
+                            <option value="updateUser">✏️ Actualizar Usuario</option>
+                            <option value="deleteUser">🗑️ Eliminar Usuario</option>
+                        </optgroup>
+                        <optgroup label="Sistema">
+                            <option value="serverInfo">ℹ️ Información del Servidor</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>⚙️ Acciones Rápidas</h3>
+                <button id="clearBtn" class="btn btn-secondary btn-block">
+                    <span class="btn-icon">🗑️</span> Limpiar Respuesta
+                </button>
+                <button id="serverInfoBtn" class="btn btn-info btn-block">
+                    <span class="btn-icon">ℹ️</span> Info del Servidor
+                </button>
+            </div>
+
+            <div class="section">
+                <h3>📝 Procedimientos Dinámicos</h3>
+                <button id="createProcedureBtn" class="btn btn-success btn-block">
+                    <span class="btn-icon">➕</span> Crear Procedimiento
+                </button>
+                <button id="listProceduresBtn" class="btn btn-info btn-block">
+                    <span class="btn-icon">📋</span> Listar Procedimientos
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Parameters Section -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>📝 Parámetros de Entrada</h2>
+                    <span class="badge" id="serviceBadge">Calculator</span>
+                </div>
+                <div class="card-body">
+                    <div id="parametersContainer">
+                        <!-- Parámetros dinámicos se insertan aquí -->
+                        <div class="form-group">
+                            <label for="param_a">Primer número (a):</label>
+                            <input type="number" id="param_a" class="form-control" placeholder="0" step="any">
+                        </div>
+                        <div class="form-group">
+                            <label for="param_b">Segundo número (b):</label>
+                            <input type="number" id="param_b" class="form-control" placeholder="0" step="any">
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button id="executeBtn" class="btn btn-success btn-large" disabled>
+                            <span class="btn-icon">▶️</span> Ejecutar Procedimiento
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Response Section -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>📊 Respuesta del Servidor</h2>
+                    <div class="header-actions">
+                        <button id="copyResponseBtn" class="btn btn-small btn-secondary" disabled>
+                            📋 Copiar
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="responseContainer" class="response-container">
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <p>No hay respuesta aún</p>
+                            <small>Ejecuta un procedimiento para ver la respuesta del servidor</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>📜 Historial de Operaciones</h2>
+                    <button id="clearHistoryBtn" class="btn btn-small btn-secondary">
+                        🗑️ Limpiar
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="historyContainer" class="history-container">
+                        <div class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <p>Sin historial</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <span>Sistema de Procedimientos Remotos v1.0.0</span>
+            <span>|</span>
+            <span id="footerInfo">Listo para conectar</span>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Modal para crear procedimiento -->
+    <div id="createProcedureModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; overflow-y: auto;">
+        <div style="max-width: 800px; margin: 50px auto; background: #2d2d2d; border-radius: 8px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #4CAF50; margin: 0;">📝 Crear Procedimiento Dinámico</h2>
+                <button id="closeModalBtn" style="background: #f44336; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 16px;">✕</button>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #b0b0b0; margin-bottom: 5px;">Nombre del Procedimiento:</label>
+                <input type="text" id="procName" placeholder="Ej: MultiplicarPor10" style="width: 100%; padding: 10px; background: #1e1e1e; border: 1px solid #444; color: white; border-radius: 4px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #b0b0b0; margin-bottom: 5px;">Descripción:</label>
+                <input type="text" id="procDesc" placeholder="Ej: Multiplica un número por 10" style="width: 100%; padding: 10px; background: #1e1e1e; border: 1px solid #444; color: white; border-radius: 4px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; color: #b0b0b0; margin-bottom: 5px;">Servicio:</label>
+                    <input type="text" id="procService" placeholder="Math" value="Custom" style="width: 100%; padding: 10px; background: #1e1e1e; border: 1px solid #444; color: white; border-radius: 4px;">
+                </div>
+                <div>
+                    <label style="display: block; color: #b0b0b0; margin-bottom: 5px;">Tipo de Retorno:</label>
+                    <select id="procReturnType" style="width: 100%; padding: 10px; background: #1e1e1e; border: 1px solid #444; color: white; border-radius: 4px;">
+                        <option value="number">number</option>
+                        <option value="string">string</option>
+                        <option value="boolean">boolean</option>
+                        <option value="object">object</option>
+                        <option value="any">any</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #b0b0b0; margin-bottom: 5px;">Parámetros (uno por línea: nombre:tipo):</label>
+                <textarea id="procParams" placeholder="x:number&#10;y:number" rows="3" style="width: 100%; padding: 10px; background: #1e1e1e; border: 1px solid #444; color: white; border-radius: 4px; font-family: monospace;"></textarea>
+                <small style="color: #888;">Formato: nombre:tipo (Ej: x:number, texto:string)</small>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: #b0b0b0; margin-bottom: 5px;">Código JavaScript:</label>
+                <textarea id="procCode" placeholder="return x * 10;" rows="10" style="width: 100%; padding: 10px; background: #1e1e1e; border: 1px solid #444; color: white; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 14px;"></textarea>
+                <small style="color: #888;">Escribe el código JavaScript. Usa 'return' para devolver el resultado.</small>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button id="saveProcedureBtn" style="flex: 1; background: #4CAF50; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold;">💾 Guardar Procedimiento</button>
+                <button id="cancelProcedureBtn" style="flex: 1; background: #666; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-size: 16px;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

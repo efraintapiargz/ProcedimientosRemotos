@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package dynamic;
+
+// Servicio para gestionar procedimientos dinámicos
+service DynamicProcedureService {
+  // Crear un nuevo procedimiento
+  rpc CreateProcedure(ProcedureDefinition) returns (ProcedureResponse) {}
+  
+  // Ejecutar un procedimiento dinámico
+  rpc ExecuteProcedure(ProcedureCall) returns (ExecutionResponse) {}
+  
+  // Listar todos los procedimientos
+  rpc ListProcedures(Empty) returns (ProcedureList) {}
+  
+  // Obtener información de un procedimiento
+  rpc GetProcedure(ProcedureName) returns (ProcedureInfo) {}
+  
+  // Eliminar un procedimiento
+  rpc DeleteProcedure(ProcedureName) returns (ProcedureResponse) {}
+  
+  // Actualizar un procedimiento
+  rpc UpdateProcedure(ProcedureDefinition) returns (ProcedureResponse) {}
+}
+
+// Definición de un procedimiento
+message ProcedureDefinition {
+  string name = 1;
+  string description = 2;
+  repeated Parameter parameters = 3;
+  string returnType = 4;
+  string code = 5;
+  string service = 6;
+}
+
+// Parámetro de un procedimiento
+message Parameter {
+  string name = 1;
+  string type = 2;
+  string description = 3;
+}
+
+// Llamada a un procedimiento
+message ProcedureCall {
+  string name = 1;
+  map<string, string> params = 2;
+}
+
+// Respuesta de creación/modificación
+message ProcedureResponse {
+  bool success = 1;
+  string message = 2;
+  ProcedureInfo procedure = 3;
+}
+
+// Respuesta de ejecución
+message ExecutionResponse {
+  bool success = 1;
+  string result = 2;
+  string error = 3;
+  int64 executionTime = 4;
+}
+
+// Lista de procedimientos
+message ProcedureList {
+  repeated ProcedureInfo procedures = 1;
+  int32 total = 2;
+}
+
+// Información de un procedimiento
+message ProcedureInfo {
+  string name = 1;
+  string description = 2;
+  repeated Parameter parameters = 3;
+  string returnType = 4;
+  string service = 5;
+  string createdAt = 6;
+}
+
+// Nombre de procedimiento
+message ProcedureName {
+  string name = 1;
+}
+
+// Mensaje vacío
+message Empty {}

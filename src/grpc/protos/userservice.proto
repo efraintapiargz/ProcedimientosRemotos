@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package userservice;
+
+// Servicio de gestión de usuarios (ejemplo adicional)
+service UserService {
+  // Crea un nuevo usuario
+  rpc CreateUser(User) returns (UserResponse) {}
+  
+  // Obtiene un usuario por ID
+  rpc GetUser(UserId) returns (User) {}
+  
+  // Lista todos los usuarios
+  rpc ListUsers(Empty) returns (UserList) {}
+  
+  // Actualiza un usuario
+  rpc UpdateUser(User) returns (UserResponse) {}
+  
+  // Elimina un usuario
+  rpc DeleteUser(UserId) returns (UserResponse) {}
+}
+
+message User {
+  int32 id = 1;
+  string name = 2;
+  string email = 3;
+  int32 age = 4;
+}
+
+message UserId {
+  int32 id = 1;
+}
+
+message UserResponse {
+  bool success = 1;
+  string message = 2;
+  User user = 3;
+}
+
+message UserList {
+  repeated User users = 1;
+  int32 count = 2;
+}
+
+message Empty {}
